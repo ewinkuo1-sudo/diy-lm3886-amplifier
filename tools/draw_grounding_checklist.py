@@ -5,7 +5,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "docs/photos/20261201-internal-wiring-rerouted.jpg"
+SRC = ROOT / "docs/photos/20261201-chassis-top-view.jpg"
 OUT = ROOT / "docs/diagrams/grounding_checklist_photo.png"
 W = 2212
 GREEN, RED, WHITE, INK = (20, 150, 60), (215, 40, 40), (255, 255, 255), (30, 30, 30)
@@ -48,20 +48,27 @@ def dashed(p, q, color, width=10, dash=28):
                fill=color, width=width)
 
 
+# coordinates below are in the 2000-px-wide source photo
+K = W / 2000
+
+
+def P(x, y):
+    return (round(x * K), round(y * K))
+
+
 # ---- green: connect to chassis ----
-ring((620, 265), GREEN, 95);  marker((500, 200), "1", GREEN)
-marker((1130, 150), "2", GREEN)                       # rear panel / covers
-marker((1560, 430), "3", GREEN); marker((1620, 1290), "3", GREEN)   # heatsinks
-ring((890, 1100), GREEN, 60); marker((990, 1010), "4", GREEN)
-for a, b in [((890, 1040), (890, 420)), ((890, 420), (700, 340))]:
-    dashed(a, b, WHITE, 16); dashed(a, b, GREEN, 9)
+ring(P(1545, 200), GREEN, 95);  marker(P(1420, 110), "1", GREEN)
+marker(P(150, 760), "2", GREEN); marker(P(1780, 640), "2", GREEN)   # front / rear panel
+marker(P(545, 1000), "3", GREEN); marker(P(1480, 1080), "3", GREEN)  # heatsinks
+ring(P(655, 545), GREEN, 150); marker(P(860, 500), "4", GREEN)
 
 # ---- red: must NOT touch chassis ----
-ring((1445, 515), RED, 55);  marker((1345, 470), "A", RED)
-ring((1425, 1125), RED, 55); marker((1425, 1215), "A", RED)
-ring((1340, 272), RED, 50);  ring((1730, 272), RED, 50); marker((1535, 215), "B", RED)
-ring((770, 305), RED, 45);   ring((950, 305), RED, 45);  marker((860, 305), "C", RED)
-ring((440, 690), RED, 60);   marker((330, 620), "D", RED)
+ring(P(672, 962), RED, 55);   marker(P(672, 1070), "A", RED)
+ring(P(1408, 950), RED, 55);  marker(P(1408, 1058), "A", RED)
+ring(P(1712, 832), RED, 50);  ring(P(1842, 1300), RED, 50)
+marker(P(1790, 900), "B", RED); marker(P(1900, 1210), "B", RED)
+ring(P(1566, 335), RED, 42);  ring(P(1592, 482), RED, 42); marker(P(1500, 405), "C", RED)
+ring(P(1010, 195), RED, 55);  marker(P(1110, 130), "D", RED)
 
 # ---- legend ----
 y0 = PH + 24
@@ -71,7 +78,7 @@ left = [
     ("1", "電源座地線腳 → 機殼螺栓。你已接好。"),
     ("2", "上蓋、前後板：烤漆會絕緣，用電錶確認和接地螺栓相通。"),
     ("3", "兩片散熱片：黑色表面不導電，量螺絲或刮掉一小塊再量。"),
-    ("4", "訊號地：電源板 C201 負腳拉一條線到接地螺栓，只接這一點。\n（虛線是示意，走哪裡順就走哪裡）"),
+    ("4", "訊號地：電源板 C201 負腳拉一條線到接地螺栓，只接這一點。\n（C201 負腳在綠圈這一區，就是改線時焊地線的那一點）"),
 ]
 right = [
     ("A", "IC 金屬背板：它是負電源，和散熱片之間要不通。"),
