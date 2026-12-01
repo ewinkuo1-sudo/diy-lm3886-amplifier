@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>LM3886 後級哼聲排查報告 2026-12-01</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+  body { font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif; font-size: 10.5pt; line-height: 1.65; color: #1f2933; }
+  h1 { font-size: 20pt; margin: 0 0 2mm; }
+  .meta { color: #5b6672; font-size: 9.5pt; margin-bottom: 5mm; border-bottom: 1px solid #d8dee4; padding-bottom: 3mm; }
+  h2 { font-size: 13.5pt; margin: 7mm 0 2mm; padding-left: 3mm; border-left: 4px solid #1d6fb8; break-after: avoid; }
+  p { margin: 1.5mm 0; }
+  ul, ol { margin: 1.5mm 0 1.5mm 0; padding-left: 6mm; }
+  li { margin: 0.8mm 0; }
+  table { border-collapse: collapse; width: 100%; margin: 2.5mm 0; font-size: 9.8pt; break-inside: avoid; }
+  th, td { border: 1px solid #c9d1d9; padding: 1.6mm 2.2mm; text-align: left; vertical-align: top; }
+  th { background: #eef3f8; }
+  td.num { white-space: nowrap; font-weight: bold; }
+  .box { background: #f1f8f1; border: 1px solid #9cc79c; border-radius: 2mm; padding: 3mm 4mm; margin: 3mm 0; break-inside: avoid; }
+  .warn { background: #fff6e5; border-color: #e3b866; }
+  figure { margin: 3mm 0; text-align: center; break-inside: avoid; }
+  figure img { max-width: 92%; border: 1px solid #d8dee4; }
+  figure img.half { max-width: 50%; }
+  figcaption { font-size: 9pt; color: #5b6672; margin-top: 1mm; }
+  .tag { display: inline-block; font-size: 8.5pt; padding: 0 1.5mm; border-radius: 1mm; background: #e7eef6; color: #1d4f80; margin-right: 1mm; }
+  .tag.m { background: #e3f3e3; color: #256b25; }
+  .tag.g { background: #fde9e9; color: #a32020; }
+  .pb { break-before: page; }
+</style>
+</head>
+<body>
+
+<h1>LM3886 後級哼聲排查報告</h1>
+<div class="meta">日期：2026-12-01　｜　機器：自製 LM3886 雙聲道後級（放大板 V0.6.1 ×2、電源板 V0.6.1、200 W 環形變壓器、舊鐵殼）<br>
+訊源：手機＋FiiO KA17，3.5 mm 轉雙 RCA 線　｜　量測：ZOYI ZT-82 電錶交流 mV 檔，量喇叭端子</div>
+
+<div class="box">
+<b>結論</b>
+<ul>
+  <li><b>原因</b>：電源板上兩個聲道的地線，是從兩個不同的點拉出來的。兩點之間的銅箔有整流充電電流流過，相差交流 1.3 mV。左右 RCA 線的外層在訊源端相連後形成一個圈，這 1.3 mV 推著電流繞圈，在喇叭端變成 12 mV 的哼聲。</li>
+  <li><b>改法</b>：把其中一片放大板的地線改接到另一片的同一點。</li>
+  <li><b>結果</b>：喇叭端哼聲由 12 mV 降到 0.2 mV，接近放大器本身的底噪 0.1 mV。</li>
+  <li><b>和環形變壓器無關</b>，不需要換變壓器，也不需要換訊號線。</li>
+</ul>
+</div>
+
+<h2>一、現象</h2>
+<ul>
+  <li>接上手機＋KA17 試聽時，小喇叭有明顯哼聲。</li>
+  <li>兩個聲道都有。</li>
+  <li>拔掉其中一條 RCA，哼聲就消失。</li>
+</ul>
+
+<h2>二、量測數字</h2>
+<p>除特別註明外，都是喇叭端子的交流電壓，不播音樂。</p>
+<table>
+  <tr><th style="width:8%">順序</th><th style="width:46%">狀況</th><th style="width:16%">讀數</th><th>說明</th></tr>
+  <tr><td>1</td><td>RCA 輸入短路</td><td class="num">0.1 mV</td><td>放大器本身的底噪，合格</td></tr>
+  <tr><td>2</td><td>RCA 輸入空接</td><td class="num">1.1 mV</td><td>空接的輸入端收到周圍雜訊，正常</td></tr>
+  <tr><td>3</td><td>兩條 RCA 都插（接 KA17）</td><td class="num">12 mV</td><td>一開始讀數在 12–30 mV 間跳動，之後穩定在 12 mV</td></tr>
+  <tr><td>4</td><td>只插一條 RCA</td><td class="num">0.1 mV</td><td>圈斷開就回到底噪 → 問題出在「兩條都插才形成的圈」</td></tr>
+  <tr><td>5</td><td>兩條 RCA 都拔掉，量兩個 RCA 座外殼之間</td><td class="num">1.3 mV</td><td>兩片放大板的地之間有電壓差</td></tr>
+  <tr><td>6</td><td>兩條 RCA 都拔掉，量電源板兩個地螺絲之間</td><td class="num">1.3 mV</td><td>和第 5 項相同 → 電壓差出在電源板上</td></tr>
+  <tr><td>7</td><td><b>改線後</b>，量兩片放大板地螺絲之間</td><td class="num">0.0 mV</td><td>電壓差消失</td></tr>
+  <tr><td>8</td><td><b>改線後</b>，兩條 RCA 都插</td><td class="num">0.2 mV</td><td>由 12 mV 降到 0.2 mV</td></tr>
+</table>
+
+<h2>三、原因</h2>
+<figure>
+  <img src="diagrams/rca_ground_loop.png" alt="RCA 地線圈示意">
+  <figcaption>圖 1　圈是怎麼形成的：3.5 mm 插頭把左右聲道的地連在一起，和機內的地線合成一個封閉的圈。拔掉一條，圈就斷了。<br>（圖中畫的漏磁場是當時的推測，後來確認推動這個圈的主要是電源板上的電壓差，見圖 2。）</figcaption>
+</figure>
+
+<figure>
+  <img src="diagrams/psu_ground_fix.png" alt="電源板地線改法示意">
+  <figcaption>圖 2　左：兩片放大板的地從電源板上兩個不同的點出發，相差 1.3 mV。右：改成從同一點出發。</figcaption>
+</figure>
+
+<ul>
+  <li>電源板的兩個三位輸出端子，中間孔都是地，但在板子上接到不同位置：一個接正電容組的負腳，另一個接負電容組的接地腳。</li>
+  <li>兩點之間的銅箔每秒有 120 次整流充電電流脈衝流過，產生約 1.3 mV 的交流壓降。</li>
+  <li>單獨用一個聲道時，兩邊的地不相連，沒有影響（所以單聲道是 0.1 mV）。</li>
+  <li>兩條 RCA 都插上後，RCA 線的外層把兩邊的地接起來，1.3 mV 就在圈裡推動電流。電流流過 RCA 線外層產生的壓降，直接疊在輸入訊號上，再被放大。</li>
+  <li>粗略核對：每聲道輸入端大約分到一半（約 0.6 mV），放大約 20 倍後約 12 mV，和實測相符。<span class="tag g">增益 20 倍為假設值，未查核</span></li>
+</ul>
+<p>這是電源板 V0.6／V0.6.1 佈線時留下的設計缺陷，不是組裝或接線的錯誤。</p>
+
+<h2>四、改法</h2>
+<figure>
+  <img src="diagrams/psu_ground_fix_photo.png" class="half" alt="電源板端子改線標示">
+  <figcaption>圖 3　電源板輸出端子近照。黃圈：拆下「下面端子中間孔」的地線；綠圈：改接到「上面端子中間孔」同一個地。</figcaption>
+</figure>
+<p>實際做法：</p>
+<ol>
+  <li>原本接在下面端子中間孔的地線（實機這條是紅色的），焊到上面那組電容的負腳，也就是原本保護板綠線焊的位置。</li>
+  <li>保護板的綠色地線，改鎖到空出來的下面端子中間孔。</li>
+  <li>正、負電源線都沒有動。</li>
+</ol>
+<figure>
+  <img src="photos/20261201-psu-ground-fix-1600.jpg" class="half" alt="改線後實機">
+  <figcaption>圖 4　改線後的實機。</figcaption>
+</figure>
+<p>同一天也整理了機內的藍色輸入線：兩條互絞後沿右側走，下板那條改走板子底下，左邊 RCA 座的一圈餘線拿掉。這項改動單獨貢獻多少沒有量到，見第七節。</p>
+
+<h2>五、結果</h2>
+<table>
+  <tr><th>項目</th><th>改線前</th><th>改線後</th></tr>
+  <tr><td>兩片放大板的地之間（交流）</td><td class="num">1.3 mV</td><td class="num">0.0 mV</td></tr>
+  <tr><td>喇叭端哼聲，兩條 RCA 都插（交流）</td><td class="num">12 mV</td><td class="num">0.2 mV</td></tr>
+</table>
+<p>0.2 mV 已接近放大器本身的底噪。以目標喇叭 Usher Be-718（靈敏度約 85 dB）粗估，在聆聽位置應該聽不到。<span class="tag g">尚未用正式喇叭實聽確認</span></p>
+
+<h2>六、排查過程中走錯的方向</h2>
+<table>
+  <tr><th style="width:30%">當時的判斷</th><th style="width:35%">為什麼排除</th><th>狀態</th></tr>
+  <tr><td>喇叭負端經保護板相連，形成地線圈</td><td>喇叭黑線改成直接回放大板、保護板只留一條地線後，哼聲不變</td><td>已排除（實測）</td></tr>
+  <tr><td>整機浮地，加上手持手機耦合</td><td>只拔一條 RCA、訊源仍接著，哼聲就消失</td><td>不是主因</td></tr>
+  <tr><td>變壓器漏磁感應到地線圈</td><td>12 mV 太大，以機內的圈面積不合理；量到電源板上直接有 1.3 mV</td><td>不是主因，可能佔很小一部分</td></tr>
+  <tr><td>環形變壓器本身有問題</td><td>輸入短路時只有 0.1 mV</td><td>已排除</td></tr>
+</table>
+<p>真正定位靠的是兩個簡單的量測：「只插一條 RCA」和「量兩片板的地之間有沒有交流電壓」。</p>
+
+<h2>七、沒有確認的事</h2>
+<ul>
+  <li>哼聲的頻率成分（60 Hz 或 120 Hz）沒有量。</li>
+  <li>0.2 mV 是哪一個聲道量到的、另一聲道的數值，還沒有回報。</li>
+  <li>改線後的喇叭端直流電壓還沒有量。</li>
+  <li>整理藍色輸入線之前，「兩條都插」的數值當時沒有量，所以重新走線單獨改善了多少無法得知。</li>
+  <li>電源板銅箔上的壓降只量到結果（1.3 mV），充電電流大小是推估。</li>
+  <li>還沒有接 Eversolo DAC-Z10 和正式喇叭實聽。</li>
+</ul>
+
+<h2>八、後續</h2>
+<p><b>實機待辦</b></p>
+<ol>
+  <li>另一聲道也量喇叭端交流，兩聲道都量直流。</li>
+  <li>新焊的粗線用束帶固定，不要讓電容腳上的焊點受力。</li>
+  <li>左聲道先前短路冒火花，開機檢查直流電壓與 IC 溫度。</li>
+  <li>IC 背板對散熱器量到不通。</li>
+  <li>用 9 V 電池測保護板的直流切斷功能。</li>
+  <li>接 Z10 與正式喇叭試聽。</li>
+</ol>
+<p><b>下一版電路板要改的地方</b></p>
+<ul>
+  <li><b>電源板</b>：兩個聲道的地要從同一個星形接地點出線，不能分別取自正、負電容組。</li>
+  <li><b>放大板</b>：目前底層是整面接地，輸入地沒辦法單獨隔開。下一版可考慮在輸入地和電源地之間加一顆約 10 Ω 的電阻，進一步壓低這類地線圈的電流。</li>
+  <li><b>右聲道板</b>：目前是左聲道板轉 180° 使用，輸入端子位置不對稱，輸入線必須繞路。可考慮出鏡像板。</li>
+</ul>
+<div class="box warn">
+<b>接線提醒</b>：實機電源線的顏色不一致。上面端子是紅／黑／黑，下面端子原本是紅／紅／黑。之後查線請認孔位（中間孔是地），不要認顏色。
+</div>
+
+<p style="color:#5b6672;font-size:9pt;margin-top:6mm">資料來源：專案 HANDOFF.md 2026-12-01 條目、當日對話中的量測回報與照片、電源板佈線檔 tools/pcb_layout_v06.py。圖檔在 docs/diagrams，照片在 docs/photos。</p>
+
+</body>
+</html>
